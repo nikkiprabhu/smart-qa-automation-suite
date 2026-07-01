@@ -99,25 +99,3 @@ After any run, open the HTML report:
 ```
 reports/report.html
 ```
-
-Failed tests will have an embedded screenshot directly in the report — no need to dig through the `screenshots/` folder.
-
----
-
-## How the Framework Is Wired Together (for interview explanation)
-
-1. **`conftest.py`** defines a `page` fixture that launches a fresh browser + page for every test function (test isolation), reading the browser choice from a `--browser-name` CLI flag.
-2. Each **Page Object** (`LoginPage`, `ProductsPage`) inherits from `BasePage`, which wraps Playwright's `click`, `fill`, `wait_for`, and `expect`-based assertions.
-3. **Tests** only call page object methods (e.g. `login_page.login(user, pass)`) — they never touch a CSS selector directly. This means if the UI changes, only the page object needs updating, not every test.
-4. **`ConfigReader`** loads `config/config.json` once and serves it to any test/page object, so credentials and URLs are never duplicated.
-5. A **pytest hook** (`pytest_runtest_makereport`) checks after every test call: if it failed, take a screenshot via `screenshot_helper.py` and attach it to the pytest-html report using `pytest_html.extras`.
-6. **Markers** (`@pytest.mark.smoke`, `@pytest.mark.regression`) let you run a fast subset in CI on every commit, and the full regression suite nightly.
-
----
-
-## Sample Talking Points for Interviews
-
-- *"Why POM?"* — Separates **what a test does** from **how the page is structured**, so UI changes only require updating the page object, not every test case.
-- *"How do you handle flaky waits?"* — Playwright's `expect()` API auto-retries assertions instead of using hard `time.sleep()`, which is what `BasePage.assert_visible/assert_text` use under the hood.
-- *"How is this CI-ready?"* — The suite is fully headless-by-default, config-driven (no hard-coded secrets), and produces a single self-contained HTML artifact you can publish from any CI pipeline (Jenkins, GitHub Actions, GitLab CI).
-- *"How do you debug a failure without re-running it?"* — The HTML report embeds a full-page screenshot at the exact moment of failure.
