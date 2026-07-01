@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+
+# Playwright
+.pytest_cache/
+
+# Reports & screenshots (generated on each run)
+reports/*.html
+screenshots/*.png
+
+# Keep folder structure in git
+!reports/.gitkeep
+!screenshots/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
